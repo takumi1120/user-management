@@ -1,35 +1,41 @@
 <script setup lang="ts">
-import { ref ,computed} from "vue";
-type Task = { id: number; title: string; done: boolean };
+import TaskList from "./components/taskList.vue";
+import { useTasks } from "./composables/useTasks";
 
-const tasks = ref<Task[]>([]);
-const newTitle = ref("");
-let nextId = 1;
-const doneCount = computed(() => 
-  tasks.value.filter(t => t.done).length
-);
-
-
-function addTask() {
-  if (!newTitle.value.trim()) return;
-  tasks.value.push({ id: nextId++, title: newTitle.value.trim(), done: false });
-  newTitle.value = "";
-}
-
+const {
+  newTitle,
+  filter,
+  doneCount,
+  activeCount,
+  filteredTasks,
+  cleanCount,
+  addTask,
+  toggleTask,
+  removeTask,
+  editTask,
+  setFilter,
+} = useTasks();
 </script>
 
 <template>
-  <input v-model="newTitle" placeholder="task title" />
-  <button @click="addTask">追加</button>
+  <main>
+    <p>done: {{ doneCount }} / active: {{ activeCount }}</p>
+     <p>掃除回数 {{ cleanCount }}</p>
 
-  <ul>
-    <li v-for="t in tasks" NULL="t.id">
-      <label>
-        <input type="checkbox" v-model="t.done" />
-        {{ t.title }}
-      </label>
-    </li>
-  </ul>
+    <div>
+      <button type="button" @click="setFilter('all')">all</button>
+      <button type="button" @click="setFilter('active')">active</button>
+      <button type="button" @click="setFilter('done')">done</button>
+      <span>（current: {{ filter }}）</span>
+    </div>
 
-  <p>完了したタスク{{doneCount}}</P>
+    <h1>Tasks</h1>
+
+    <form @submit.prevent="addTask">
+      <input v-model="newTitle" placeholder="New task" />
+      <button type="submit">追加</button>
+    </form>
+
+    <TaskList v-bind:tasks="filteredTasks" @toggle="toggleTask" @remove="removeTask" @edit="editTask" />
+  </main>
 </template>
